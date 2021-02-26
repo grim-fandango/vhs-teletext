@@ -32,11 +32,11 @@ while chunk:
 
     # Write file to new file
     
-    outfilereader = open(args.outputfile + '\\%08d.vbi' % filenumber , 'wb')
+    outfilereader = open(args.outputfile + '/%08d.vbi' % filenumber , 'wb')
     outfilereader.write(chunk)
     outfilereader.close()
     
-    sys.stdout.write(args.outputfile + '\\%08d.vbi\n' % filenumber)
+    sys.stdout.write(args.outputfile + '/%08d.vbi\n' % filenumber)
     
     filenumber += 1
     
