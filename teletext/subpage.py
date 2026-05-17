@@ -34,6 +34,19 @@ class Subpage(Element):
         rows = (self._numbers != -100) & (other._numbers != -100)
         return np.sum(diff * rows)
 
+    def similarity(self, other):
+        """Fraction of displayable characters (rows 1-24) that match."""
+        self_exists = self._numbers[1:25] != -100
+        other_exists = other._numbers[1:25] != -100
+        both_exist = self_exists & other_exists
+        if not np.any(both_exist):
+            return 0.0
+        self_chars = self._array[1:25, 2:]
+        other_chars = other._array[1:25, 2:]
+        matches = np.sum((self_chars == other_chars) * both_exist[:, np.newaxis])
+        total = np.sum(both_exist) * 40
+        return float(matches / total)
+
     @property
     def numbers(self):
         return self._numbers[:]

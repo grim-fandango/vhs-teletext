@@ -276,20 +276,28 @@ def scan(packets, lines, frames):
 @click.option('-d', '--min-duplicates', type=int, default=3, help='Only squash and output subpages with at least N duplicates.')
 @click.option('-t', '--threshold', type=int, default=-1, help='Max difference for squashing.')
 @click.option('-i', '--ignore-empty', is_flag=True, default=False, help='Ignore the emptiest duplicate packets instead of the earliest.')
+@click.option('--similarity', type=float, default=None, help='Enable similarity mode: group subpages by content similarity (0.0-1.0, e.g. 0.4 for 40%). Ignores --min-duplicates and --threshold.')
 @packetwriter
 @paginated(always=True)
 @packetreader()
-def squash(packets, min_duplicates, threshold, pages, subpages, ignore_empty):
+def squash(packets, min_duplicates, threshold, pages, subpages, ignore_empty, similarity):
 
     """Reduce errors in t42 stream by using frequency analysis."""
 
     packets = (p for p in packets if not p.is_padding())
-    for sp in pipeline.subpage_squash(
-            pipeline.paginate(packets, pages=pages, subpages=subpages),
-            min_duplicates=min_duplicates, ignore_empty=ignore_empty,
-            threshold=threshold
-    ):
-        yield from sp.packets
+    if similarity is not None:
+        for sp in pipeline.subpage_similarity_squash(
+                pipeline.paginate(packets, pages=pages, subpages=subpages),
+                similarity=similarity, ignore_empty=ignore_empty,
+        ):
+            yield from sp.packets
+    else:
+        for sp in pipeline.subpage_squash(
+                pipeline.paginate(packets, pages=pages, subpages=subpages),
+                min_duplicates=min_duplicates, ignore_empty=ignore_empty,
+                threshold=threshold
+        ):
+            yield from sp.packets
 
 
 @teletext.command()
